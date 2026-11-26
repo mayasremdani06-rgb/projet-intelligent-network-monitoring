@@ -1,0 +1,19 @@
+---
+- name: Redemarrer un service arrete
+  hosts: all
+  become: yes
+  vars:
+    service_name: zabbix-agent2
+  tasks:
+    - name: Verifier l'etat du service
+      ansible.builtin.systemd:
+        name: "{{ service_name }}"
+      register: service_status
+    - name: Redemarrer si arrete
+      ansible.builtin.service:
+        name: "{{ service_name }}"
+        state: restarted
+      when: service_status.status.ActiveState != 'active'
+    - name: Confirmer
+      ansible.builtin.debug:
+        msg: "Service {{ service_name }} redemarre sur {{ inventory_hostname }}"

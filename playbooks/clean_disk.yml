@@ -1,0 +1,25 @@
+---
+- name: Nettoyage espace disque
+  hosts: all
+  become: yes
+  tasks:
+    - name: Nettoyer apt cache
+      ansible.builtin.apt:
+        autoclean: yes
+        autoremove: yes
+
+    - name: Supprimer anciens logs
+      ansible.builtin.shell:
+        cmd: journalctl --vacuum-time=7d
+
+    - name: Nettoyer /tmp (fichiers anciens, hors fichiers critiques)
+      ansible.builtin.shell:
+        cmd: find /tmp -type f -mtime +7 ! -name "*.sock" ! -name "*.lock" ! -name "*.pid" -delete
+
+    - name: Afficher espace disque
+      ansible.builtin.command: df -h
+      register: disk_result
+
+    - name: Afficher resultat
+      ansible.builtin.debug:
+        var: disk_result.stdout_lines

@@ -1,0 +1,10 @@
+.env
+*.deb
+*.log
+*.bak
+*.bak2
+__pycache__/
+flags/*
+!flags/.gitkeep
+inventory/secrets.yml
+inventory/hosts.ini

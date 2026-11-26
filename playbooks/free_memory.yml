@@ -1,0 +1,69 @@
+---
+- name: Liberation memoire RAM
+  hosts: all
+  become: yes
+  vars:
+    seuil_ram: 80
+    services_redemarrables:
+      - rsyslog
+      - cron
+
+  tasks:
+
+    - name: RAM avant intervention
+      shell: free | awk '/Mem:/{printf "%.0f", $3/$2*100}'
+      register: ram_avant
+
+    - name: Afficher RAM initiale
+      debug:
+        msg: "RAM avant intervention : {{ ram_avant.stdout }}%"
+
+    - name: Tuer processus zombie
+      shell: "kill $(ps -A -ostat,ppid | awk '/[zZ]/{print $2}') 2>/dev/null || true"
+      ignore_errors: yes
+
+    - name: Vider le cache kernel (hyperviseur physique uniquement)
+      shell: sync && echo 3 > /proc/sys/vm/drop_caches
+      when: ansible_facts["virtualization_type"] != "lxc"
+
+    - name: Tuer le processus de stress test si actif
+      shell: |
+        if [ -f /tmp/.ram_stress_pid ]; then
+          kill -9 $(cat /tmp/.ram_stress_pid) || true
+          rm -f /tmp/.ram_stress_pid
+          echo "Processus stress tué"
+        else
+          pkill -f "ram_stress" || true
+          pkill -f "dev/zero" || true
+        fi
+      ignore_errors: yes
+
+    - name: RAM après première intervention
+      shell: free | awk '/Mem:/{printf "%.0f", $3/$2*100}'
+      register: ram_apres_cache
+
+    - name: Redémarrer services non critiques si RAM encore élevée
+      shell: systemctl restart {{ item }} || true
+      loop: "{{ services_redemarrables }}"
+      when: ram_apres_cache.stdout | int > seuil_ram
+
+    - name: Top processus RAM
+      shell: |
+        ps aux --sort=-%mem | awk 'NR>1 && $4>5 {print $2, $4"%", $11}' | head -5
+      register: top_processus
+
+    - name: RAM finale
+      shell: free | awk '/Mem:/{printf "%.0f", $3/$2*100}'
+      register: ram_finale
+
+    - name: Escalade si RAM encore critique
+      shell: |
+        echo "[$(date)] RAM encore à {{ ram_finale.stdout }}% après remédiation" >> /var/log/ram_escalade.log
+      when: ram_finale.stdout | int > seuil_ram
+
+    - name: Résumé intervention
+      debug:
+        msg:
+          - "RAM avant    : {{ ram_avant.stdout }}%"
+          - "RAM après    : {{ ram_finale.stdout }}%"
+          - "Top process  : {{ top_processus.stdout_lines }}"
