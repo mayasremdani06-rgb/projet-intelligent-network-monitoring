@@ -2,8 +2,7 @@
 
 > Supervision Zabbix + détection d'anomalies par Isolation Forest + remédiation automatique via Ansible, avec alertes Email et Telegram.
 
-**Réalisé par :** Mayas Ramdani, Kelthoum Oucherif, Zineddine Souttou, Aghiles Sidi Ahmed — Université Mouloud Mammeri de Tizi-Ouzou (2025/2026)  
-**Encadrante :** Mme Sabrina Mokrani — Stage ERSTC, Algérie Télécom
+
 
 ## Vue d'ensemble
 
