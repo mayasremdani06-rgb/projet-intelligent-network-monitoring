@@ -17,12 +17,12 @@
 
 ## Architecture
 
-| Machine | IP | Rôle |
-|---|---|---|
-| Ubuntu 24.04 (Serveur central) | `192.168.117.135` | Zabbix Server, Ansible, script ML |
-| Proxmox VE (Debian 12) | `192.168.117.4` | Hyperviseur, hôte des conteneurs LXC |
-| LXC1 (Debian 11) | `192.168.117.130` | Docker, Portainer, Zabbix Agent |
-| LXC2 (Debian 11) | `192.168.117.131` | Services Linux, Zabbix Agent |
+| Machine |  Rôle |
+|---|---|
+| Ubuntu 24.04 (Serveur central) | Zabbix Server, Ansible, script ML |
+| Proxmox VE (Debian 12) |  Hyperviseur, hôte des conteneurs LXC |
+| LXC1 (Debian 11) |  Docker, Portainer, Zabbix Agent |
+| LXC2 (Debian 11) |  Services Linux, Zabbix Agent |
 
 ## Métriques et seuils
 
